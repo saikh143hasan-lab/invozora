@@ -1,20 +1,262 @@
 import 'package:flutter/material.dart';
-void main()=>runApp(const InvozoraApp());
-const ink=Color(0xFF17212B),yellow=Color(0xFFFFC928),canvas=Color(0xFFF5F6F8);
-class InvozoraApp extends StatelessWidget{const InvozoraApp({super.key});@override Widget build(BuildContext context)=>MaterialApp(title:'INVOZORA',debugShowCheckedModeBanner:false,theme:ThemeData(useMaterial3:true,scaffoldBackgroundColor:canvas,colorScheme:ColorScheme.fromSeed(seedColor:yellow,primary:ink),appBarTheme:const AppBarTheme(backgroundColor:yellow,foregroundColor:ink),cardTheme:CardThemeData(color:Colors.white,elevation:0,shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(16)))),home:const HomePage());}
-class HomePage extends StatefulWidget{const HomePage({super.key});@override State<HomePage> createState()=>_HomePageState();}
-class _HomePageState extends State<HomePage>{
-int tab=0;final invoices=<Map<String,String>>[],quotations=<Map<String,String>>[],purchases=<Map<String,String>>[];
-void addRecord(String type){final name=TextEditingController(),amount=TextEditingController();showDialog(context:context,builder:(ctx)=>AlertDialog(title:Text('New '+type),content:Column(mainAxisSize:MainAxisSize.min,children:[TextField(controller:name,decoration:const InputDecoration(labelText:'Client / Party name')),TextField(controller:amount,keyboardType:TextInputType.number,decoration:const InputDecoration(labelText:'Amount (₹)'))]),actions:[TextButton(onPressed:()=>Navigator.pop(ctx),child:const Text('Cancel')),FilledButton(onPressed:(){final v=double.tryParse(amount.text.trim())??0;if(name.text.trim().isEmpty||v<=0)return;setState(()=>(type=='Invoice'?invoices:type=='Quotation'?quotations:purchases).insert(0,{'name':name.text.trim(),'amount':v.toStringAsFixed(2),'date':DateTime.now().toString().substring(0,10)}));Navigator.pop(ctx);ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(type+' saved for this session')));},child:const Text('Save'))]));}
-@override Widget build(BuildContext context){final pages=[dashboard(),simplePage('Payments','Payment entries will be added in a later version.'),simplePage('Settings','HS Construction & Waterproofing Solutions'),simplePage('Contact','HS Construction & Waterproofing Solutions')];return Scaffold(appBar:AppBar(title:const Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text('INVOZORA',style:TextStyle(fontWeight:FontWeight.w900,letterSpacing:1.1)),Text('HS Construction & Waterproofing Solutions',style:TextStyle(fontSize:11,fontWeight:FontWeight.w500))]),actions:[IconButton(onPressed:()=>addRecord('Invoice'),icon:const Icon(Icons.add_circle_outline))]),body:SafeArea(child:pages[tab]),bottomNavigationBar:NavigationBar(selectedIndex:tab,onDestinationSelected:(i)=>setState(()=>tab=i),destinations:const[NavigationDestination(icon:Icon(Icons.home_outlined),label:'Home'),NavigationDestination(icon:Icon(Icons.payments_outlined),label:'Payments'),NavigationDestination(icon:Icon(Icons.settings_outlined),label:'Settings'),NavigationDestination(icon:Icon(Icons.call_outlined),label:'Contact')]));}
-Widget dashboard()=>ListView(padding:const EdgeInsets.all(16),children:[Container(padding:const EdgeInsets.all(18),decoration:BoxDecoration(color:ink,borderRadius:BorderRadius.circular(18)),child:const Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text('Welcome back',style:TextStyle(color:Colors.white70)),SizedBox(height:5),Text('HS Construction',style:TextStyle(color:Colors.white,fontSize:22,fontWeight:FontWeight.bold)),Text('Your business at a glance',style:TextStyle(color:Colors.white70))])),const SizedBox(height:18),Row(children:[Expanded(child:summary('Invoices',invoices.length,Icons.receipt_long,()=>showRecords('Invoices',invoices))),const SizedBox(width:8),Expanded(child:summary('Quotations',quotations.length,Icons.request_quote,()=>showRecords('Quotations',quotations))),const SizedBox(width:8),Expanded(child:summary('Purchases',purchases.length,Icons.shopping_bag_outlined,()=>showRecords('Purchases',purchases)))]),const SizedBox(height:22),heading('Quick Actions'),const SizedBox(height:10),grid([item('Create Invoice',Icons.add_circle_outline,()=>addRecord('Invoice')),item('Quotation',Icons.request_quote_outlined,()=>addRecord('Quotation')),item('Purchase',Icons.shopping_cart_outlined,()=>addRecord('Purchase')),item('Payment Receipt',Icons.receipt_outlined,()=>setState(()=>tab=1)),item('Debit Note',Icons.note_alt_outlined,()=>soon('Debit Notes')),item('Credit Note',Icons.credit_score_outlined,()=>soon('Credit Notes')),item('Delivery Challan',Icons.local_shipping_outlined,()=>soon('Delivery Challans')),item('Reports',Icons.bar_chart_outlined,()=>soon('Reports'))]),const SizedBox(height:22),heading('More Options'),const SizedBox(height:10),grid([item('Expenses',Icons.money_off_outlined,()=>soon('Expenses')),item('Inventory',Icons.inventory_2_outlined,()=>soon('Inventory')),item('Ledgers',Icons.menu_book_outlined,()=>soon('Ledgers')),item('Job Work',Icons.handyman_outlined,()=>soon('Job Work'))]),const SizedBox(height:22),heading('Business Overview'),const SizedBox(height:10),Card(child:Padding(padding:const EdgeInsets.all(16),child:Column(children:[overview('Total invoices created',invoices.length.toString()),const Divider(height:22),overview('Total quotations created',quotations.length.toString()),const Divider(height:22),overview('Total purchases recorded',purchases.length.toString()),const SizedBox(height:8),const Text('First preview version: records are temporary; PDF export and backup are not implemented yet.',style:TextStyle(fontSize:11,color:Colors.black54))])))]);
-Widget summary(String title,int count,IconData icon,VoidCallback tap)=>InkWell(onTap:tap,child:Card(child:Padding(padding:const EdgeInsets.symmetric(vertical:14,horizontal:5),child:Column(children:[Icon(icon,color:const Color(0xFF9A7200),size:23),const SizedBox(height:8),Text(count.toString(),style:const TextStyle(fontSize:21,fontWeight:FontWeight.bold,color:ink)),Text(title,textAlign:TextAlign.center,style:const TextStyle(fontSize:11))]))));
-Widget heading(String s)=>Text(s,style:const TextStyle(fontSize:18,fontWeight:FontWeight.w800,color:ink));
-ActionItem item(String s,IconData i,VoidCallback f)=>ActionItem(s,i,f);
-Widget grid(List<ActionItem> items)=>GridView.count(crossAxisCount:4,shrinkWrap:true,physics:const NeverScrollableScrollPhysics(),crossAxisSpacing:8,mainAxisSpacing:8,childAspectRatio:.78,children:items.map((a)=>InkWell(onTap:a.tap,borderRadius:BorderRadius.circular(14),child:Card(child:Padding(padding:const EdgeInsets.all(4),child:Column(mainAxisAlignment:MainAxisAlignment.center,children:[Container(width:38,height:38,decoration:BoxDecoration(color:yellow.withValues(alpha:.22),borderRadius:BorderRadius.circular(12)),child:Icon(a.icon,color:ink,size:21)),const SizedBox(height:7),Text(a.label,textAlign:TextAlign.center,style:const TextStyle(fontSize:10,height:1.15,fontWeight:FontWeight.w600))]))))).toList());
-Widget overview(String a,String b)=>Row(mainAxisAlignment:MainAxisAlignment.spaceBetween,children:[Text(a),Text(b,style:const TextStyle(fontWeight:FontWeight.bold,color:ink))]);
-Widget simplePage(String title,String subtitle)=>Center(child:Padding(padding:const EdgeInsets.all(24),child:Column(mainAxisSize:MainAxisSize.min,children:[const Icon(Icons.construction,size:48,color:Color(0xFF9A7200)),const SizedBox(height:12),Text(title,style:const TextStyle(fontSize:22,fontWeight:FontWeight.bold)),const SizedBox(height:8),Text(subtitle,textAlign:TextAlign.center)])));
-void showRecords(String title,List<Map<String,String>> data)=>showModalBottomSheet(context:context,isScrollControlled:true,builder:(ctx)=>SafeArea(child:Padding(padding:const EdgeInsets.all(18),child:Column(mainAxisSize:MainAxisSize.min,children:[Text(title,style:const TextStyle(fontSize:20,fontWeight:FontWeight.bold)),if(data.isEmpty)const Padding(padding:EdgeInsets.all(24),child:Text('No records yet')),...data.map((e)=>ListTile(title:Text(e['name']!),subtitle:Text(e['date']!),trailing:Text('₹'+e['amount']!)))]))));
-void soon(String s)=>ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text(s+' is not available in this first version.')));
+
+void main() {
+  WidgetsFlutterBinding.ensureInitialized();
+  runApp(const InvozoraApp());
 }
-class ActionItem{final String label;final IconData icon;final VoidCallback tap;ActionItem(this.label,this.icon,this.tap);}
+
+class InvozoraApp extends StatelessWidget {
+  const InvozoraApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'INVOZORA',
+      debugShowCheckedModeBanner: false,
+      theme: ThemeData(
+        useMaterial3: true,
+        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFFFFC928)),
+        scaffoldBackgroundColor: const Color(0xFFF5F6F8),
+      ),
+      home: const DashboardPage(),
+    );
+  }
+}
+
+class DashboardPage extends StatefulWidget {
+  const DashboardPage({super.key});
+
+  @override
+  State<DashboardPage> createState() => _DashboardPageState();
+}
+
+class _DashboardPageState extends State<DashboardPage> {
+  int selectedTab = 0;
+  final List<String> invoices = [];
+  final List<String> quotations = [];
+  final List<String> purchases = [];
+
+  void showMessage(String text) {
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
+  }
+
+  void addEntry(String title, List<String> destination) {
+    final nameController = TextEditingController();
+    final amountController = TextEditingController();
+    showDialog<void>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text('New $title'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextField(controller: nameController, decoration: const InputDecoration(labelText: 'Party name')),
+            TextField(controller: amountController, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'Amount (₹)')),
+          ],
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Cancel')),
+          FilledButton(
+            onPressed: () {
+              final amount = double.tryParse(amountController.text.trim());
+              if (nameController.text.trim().isEmpty || amount == null || amount <= 0) {
+                showMessage('Please enter a party name and valid amount.');
+                return;
+              }
+              setState(() => destination.insert(0, '${nameController.text.trim()} — ₹${amount.toStringAsFixed(2)}'));
+              Navigator.pop(dialogContext);
+              showMessage('$title added. Note: this preview does not save data after closing.');
+            },
+            child: const Text('Save'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget sectionTitle(String title) => Padding(
+    padding: const EdgeInsets.only(top: 22, bottom: 10),
+    child: Text(title, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+  );
+
+  Widget summaryCard(String title, int count, IconData icon, VoidCallback onTap) {
+    return Expanded(
+      child: Card(
+        child: InkWell(
+          borderRadius: BorderRadius.circular(14),
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 4),
+            child: Column(
+              children: [
+                Icon(icon, size: 25),
+                const SizedBox(height: 8),
+                Text('$count', style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
+                Text(title, textAlign: TextAlign.center, style: const TextStyle(fontSize: 11)),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget actionGrid(List<_Action> actions) {
+    return GridView.builder(
+      itemCount: actions.length,
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: 4,
+        crossAxisSpacing: 8,
+        mainAxisSpacing: 8,
+        childAspectRatio: 0.82,
+      ),
+      itemBuilder: (context, index) {
+        final action = actions[index];
+        return Card(
+          child: InkWell(
+            borderRadius: BorderRadius.circular(14),
+            onTap: action.onTap,
+            child: Padding(
+              padding: const EdgeInsets.all(5),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(action.icon, size: 25, color: const Color(0xFF806000)),
+                  const SizedBox(height: 7),
+                  Text(action.title, textAlign: TextAlign.center, style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w600)),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget dashboard() {
+    return ListView(
+      padding: const EdgeInsets.all(16),
+      children: [
+        Container(
+          padding: const EdgeInsets.all(20),
+          decoration: BoxDecoration(color: const Color(0xFF17212B), borderRadius: BorderRadius.circular(18)),
+          child: const Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('Welcome back', style: TextStyle(color: Colors.white70)),
+              SizedBox(height: 6),
+              Text('HS Construction', style: TextStyle(color: Colors.white, fontSize: 23, fontWeight: FontWeight.bold)),
+              Text('Waterproofing Solutions', style: TextStyle(color: Colors.white70)),
+            ],
+          ),
+        ),
+        sectionTitle('Business Summary'),
+        Row(children: [
+          summaryCard('Invoices', invoices.length, Icons.receipt_long, () => showEntries('Invoices', invoices)),
+          summaryCard('Quotations', quotations.length, Icons.request_quote, () => showEntries('Quotations', quotations)),
+          summaryCard('Purchases', purchases.length, Icons.shopping_bag, () => showEntries('Purchases', purchases)),
+        ]),
+        sectionTitle('Quick Actions'),
+        actionGrid([
+          _Action('Create Invoice', Icons.add_circle_outline, () => addEntry('Invoice', invoices)),
+          _Action('Quotation', Icons.request_quote, () => addEntry('Quotation', quotations)),
+          _Action('Purchase', Icons.shopping_cart, () => addEntry('Purchase', purchases)),
+          _Action('Payment Receipt', Icons.payments, () => setState(() => selectedTab = 1)),
+          _Action('Debit Note', Icons.note_alt, () => showMessage('Coming in a future update')),
+          _Action('Credit Note', Icons.credit_score, () => showMessage('Coming in a future update')),
+          _Action('Delivery Challan', Icons.local_shipping, () => showMessage('Coming in a future update')),
+          _Action('Reports', Icons.bar_chart, () => showMessage('Coming in a future update')),
+        ]),
+        sectionTitle('More Options'),
+        actionGrid([
+          _Action('Expenses', Icons.money_off, () => showMessage('Coming in a future update')),
+          _Action('Inventory', Icons.inventory_2, () => showMessage('Coming in a future update')),
+          _Action('Ledgers', Icons.menu_book, () => showMessage('Coming in a future update')),
+          _Action('Job Work', Icons.handyman, () => showMessage('Coming in a future update')),
+        ]),
+        sectionTitle('Business Overview'),
+        Card(
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              children: [
+                _overviewRow('Total invoices', invoices.length),
+                const Divider(),
+                _overviewRow('Total quotations', quotations.length),
+                const Divider(),
+                _overviewRow('Total purchases', purchases.length),
+                const SizedBox(height: 10),
+                const Text('Preview version: entries are temporary. PDF export and permanent data storage are not available yet.', style: TextStyle(fontSize: 11, color: Colors.black54)),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _overviewRow(String title, int count) => Row(
+    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+    children: [Text(title), Text('$count', style: const TextStyle(fontWeight: FontWeight.bold))],
+  );
+
+  void showEntries(String title, List<String> entries) {
+    showModalBottomSheet<void>(
+      context: context,
+      builder: (context) => SafeArea(
+        child: ListView(
+          shrinkWrap: true,
+          padding: const EdgeInsets.all(16),
+          children: [
+            Text(title, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+            if (entries.isEmpty) const Padding(padding: EdgeInsets.all(24), child: Text('No entries yet')),
+            ...entries.map((entry) => ListTile(title: Text(entry))),
+          ],
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final pages = <Widget>[
+      dashboard(),
+      const Center(child: Text('Payments')),
+      const Center(child: Text('Settings — HS Construction')),
+      const Center(child: Text('Contact — HS Construction')),
+    ];
+    return Scaffold(
+      appBar: AppBar(
+        backgroundColor: const Color(0xFFFFC928),
+        foregroundColor: const Color(0xFF17212B),
+        title: const Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('INVOZORA', style: TextStyle(fontWeight: FontWeight.w900, letterSpacing: 1)),
+            Text('HS Construction & Waterproofing Solutions', style: TextStyle(fontSize: 10)),
+          ],
+        ),
+      ),
+      body: SafeArea(child: pages[selectedTab]),
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: selectedTab,
+        onDestinationSelected: (index) => setState(() => selectedTab = index),
+        destinations: const [
+          NavigationDestination(icon: Icon(Icons.home_outlined), label: 'Home'),
+          NavigationDestination(icon: Icon(Icons.payments_outlined), label: 'Payments'),
+          NavigationDestination(icon: Icon(Icons.settings_outlined), label: 'Settings'),
+          NavigationDestination(icon: Icon(Icons.call_outlined), label: 'Contact'),
+        ],
+      ),
+    );
+  }
+}
+
+class _Action {
+  const _Action(this.title, this.icon, this.onTap);
+  final String title;
+  final IconData icon;
+  final VoidCallback onTap;
+}
